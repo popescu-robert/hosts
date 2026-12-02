@@ -1,15 +1,21 @@
 #!/bin/bash
 
-cat /etc/hosts | while read ip nume rest
-do
-    if [ -z "$ip" ] || [ "${ip:0:1}" = "#" ]; then
-        continue
-    fi
+host="$1"
+ip="$2"
+dns="$3"
 
-    raspuns=$(nslookup "$nume" 2>/dev/null)
-    ip_dns=$(echo "$raspuns" | grep "Address:" | tail -n +2 | grep -E "([0-9]{1,3}\.){3}[0-9]{1,3}" | head -n 1 | awk '{print $2}')
+IFS="." read -r a b c d <<< "$ip"
 
-    if [ -n "$ip_dns" ] && [ "$ip" != "$ip_dns" ]; then
-        echo "Bogus IP for $nume in /etc/hosts!"
-    fi
-done
+if [ -z "$a" ] || [ -z "$b" ] || [ -z "$c" ] || [ -z "$d" ] || \
+   [ "$a" -gt 255 ] || [ "$b" -gt 255 ] || [ "$c" -gt 255 ] || [ "$d" -gt 255 ]; then
+    echo "IP invalid: $ip"
+    exit 1
+fi
+
+ip_dns=$(dig +short @"$dns" "$host" A | head -n 1)
+
+if [ "$ip" = "$ip_dns" ]; then
+    echo "ok, $host are $ip pe DNS $dns"
+else
+    echo "diferit, $host are $ip, DNS $dns este: $ip_dns"
+fi
