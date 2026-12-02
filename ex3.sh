@@ -19,3 +19,5 @@ if [ "$ip" = "$ip_dns" ]; then
 else
     echo "diferit, $host are $ip, DNS $dns este: $ip_dns"
 fi
+echo "STUDENT A"
+
